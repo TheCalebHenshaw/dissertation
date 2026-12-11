@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Datasets (re-downloaded by torchvision) and model checkpoints: too large for GitHub
+data/
+checkpoint/
+*.pth
+*.pt
+*.ckpt

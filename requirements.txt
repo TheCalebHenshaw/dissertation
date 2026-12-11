@@ -1,0 +1,6 @@
+# CUDA 12.8 builds of PyTorch for the RTX 4070.
+# This line is required on Windows: the plain PyPI torch package is CPU-only there.
+--index-url https://download.pytorch.org/whl/cu128
+
+torch
+torchvision

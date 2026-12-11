@@ -13,7 +13,7 @@ import torchvision.transforms as transforms
 from torchvision.models import resnet18
 
 
-EPOCHS = 200  # lower this (e.g. 30) for a quick first run; the LR schedule follows it
+EPOCHS = 100  # lower this (e.g. 30) for a quick first run; the LR schedule follows it
 
 
 def main():
