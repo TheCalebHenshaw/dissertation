@@ -3,11 +3,12 @@
 Usage:
     python inference.py                      # accuracy on the CIFAR10 test set + timing
     python inference.py --image cat.jpg      # classify a single image
+    python inference.py --images ./images/          # classify all images in a folder
     python inference.py --ckpt path/to/ckpt.pth --threads 4
 '''
 import argparse
 import time
-
+import os
 import torch
 import torch.nn as nn
 import torchvision
@@ -95,11 +96,18 @@ def classify_image(net, path):
     for p, i in zip(top.values, top.indices):
         print(f'  {CLASSES[i]:>6s}: {100 * p:.1f}%')
 
+def classify_images(net, path):
+    #detect everything in the path that is a valid image and pass it into classify_image
+    for file in os.listdir(path):
+        if file.endswith('.jpg') or file.endswith('.png'):
+            print(f'==> Classifying {file}')
+            classify_image(net, os.path.join(path, file))
 
 def main():
     parser = argparse.ArgumentParser(description='CIFAR10 ResNet-18 inference')
     parser.add_argument('--ckpt', default='./checkpoint/ckpt.pth')
     parser.add_argument('--image', help='classify a single image instead of the test set')
+    parser.add_argument('--images', help='classify all images in a folder instead of the test set')
     parser.add_argument('--batch-size', default=100, type=int)
     parser.add_argument('--threads', default=4, type=int, help='CPU threads (Pi 4 has 4 cores)')
     args = parser.parse_args()
@@ -109,6 +117,8 @@ def main():
 
     if args.image:
         classify_image(net, args.image)
+    elif args.images:
+        classify_images(net, args.images)
     else:
         benchmark_latency(net)
         evaluate(net, args.batch_size)
