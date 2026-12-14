@@ -1,0 +1,6 @@
+# CPU-only builds of PyTorch for the Raspberry Pi (64-bit OS) and other machines without an NVIDIA GPU.
+# Avoids the multi-GB CUDA/NVIDIA packages that the cu128 index pulls in.
+--index-url https://download.pytorch.org/whl/cpu
+
+torch
+torchvision
