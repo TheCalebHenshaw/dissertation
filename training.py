@@ -13,7 +13,7 @@ import torchvision.transforms as transforms
 from torchvision.models import resnet18
 
 
-EPOCHS = 100  # lower this (e.g. 30) for a quick first run; the LR schedule follows it
+EPOCHS = 30  # lower this (e.g. 30) for a quick first run; the LR schedule follows it
 
 
 def main():
@@ -23,7 +23,15 @@ def main():
                         help='resume from checkpoint')
     args = parser.parse_args()
 
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    
+    if torch.cuda.is_available():
+        device = 'cuda'
+    elif: torch.backends.mps.is_available():
+        device = 'mps'
+    else:
+        device = 'cpu'
+
+
     print(f'==> Using device: {device}')
     best_acc = 0  # best test accuracy
     start_epoch = 0  # start from epoch 0 or last checkpoint epoch
