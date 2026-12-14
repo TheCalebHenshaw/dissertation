@@ -26,7 +26,7 @@ def main():
     
     if torch.cuda.is_available():
         device = 'cuda'
-    elif: torch.backends.mps.is_available():
+    elif torch.backends.mps.is_available():
         device = 'mps'
     else:
         device = 'cpu'
@@ -50,17 +50,19 @@ def main():
         transforms.Normalize((0.4914, 0.4822, 0.4465), (0.2023, 0.1994, 0.2010)),
     ])
 
+    pin_memory = device == 'cuda'  # pinned memory only helps CUDA; MPS warns about it
+
     trainset = torchvision.datasets.CIFAR10(
         root='./data', train=True, download=True, transform=transform_train)
     trainloader = torch.utils.data.DataLoader(
         trainset, batch_size=128, shuffle=True, num_workers=8,
-        pin_memory=True, persistent_workers=True)
+        pin_memory=pin_memory, persistent_workers=True)
 
     testset = torchvision.datasets.CIFAR10(
         root='./data', train=False, download=True, transform=transform_test)
     testloader = torch.utils.data.DataLoader(
         testset, batch_size=100, shuffle=False, num_workers=4,
-        pin_memory=True, persistent_workers=True)
+        pin_memory=pin_memory, persistent_workers=True)
 
     # Model
     print('==> Building ResNet-18 model..')
@@ -100,7 +102,7 @@ def main():
             inputs = inputs.to(device, non_blocking=True, memory_format=torch.channels_last)
             targets = targets.to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
-            with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=use_amp):
+            with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
                 outputs = net(inputs)
                 loss = criterion(outputs, targets)
             loss.backward()
@@ -122,7 +124,7 @@ def main():
             for inputs, targets in testloader:
                 inputs = inputs.to(device, non_blocking=True, memory_format=torch.channels_last)
                 targets = targets.to(device, non_blocking=True)
-                with torch.autocast(device_type='cuda', dtype=torch.bfloat16, enabled=use_amp):
+                with torch.autocast(device_type=device, dtype=torch.bfloat16, enabled=use_amp):
                     outputs = net(inputs)
                     loss = criterion(outputs, targets)
 
